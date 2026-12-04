@@ -262,27 +262,46 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showWorkspaceDialog() {
-        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(12), dp(18), dp(8)) }
-        layout.addView(label("Review & Process", 21, true, C_NAVY))
-        layout.addView(label("Review the content, make corrections, then choose what to do.", 12, false, C_BODY).apply { setPadding(0, dp(4), 0, dp(10)) })
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(12))
+            background = roundedDrawable(C_WHITE, 22, C_BORDER)
+        }
+        layout.addView(label("WORKSPACE", 12, true, C_BLUE))
+        layout.addView(label("Review & Process", 22, true, C_NAVY).apply { setPadding(0, dp(3), 0, 0) })
+        layout.addView(label("Your content stays editable. Review it, make corrections, then choose an action.", 13, false, C_BODY).apply {
+            setPadding(0, dp(5), 0, dp(13))
+        })
         val existingContent = if (::input.isInitialized) input.text.toString() else ""
         input = EditText(this).apply {
             setText(existingContent)
             hint = "Shared or extracted content appears here…"
-            textSize = 14f; minLines = 5; maxLines = 10; gravity = Gravity.TOP
-            setTextColor(C_NAVY); setHintTextColor(C_MUTED); setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = roundedDrawable(C_SURFACE, 13, C_BORDER)
+            textSize = 15f
+            minLines = 7
+            maxLines = 12
+            gravity = Gravity.TOP or Gravity.START
+            setTextColor(C_NAVY)
+            setHintTextColor(C_MUTED)
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = roundedDrawable(C_SURFACE, 16, C_BORDER)
+            setSingleLine(false)
+            isVerticalScrollBarEnabled = true
+            contentDescription = "Editable extracted or shared content"
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
-        layout.addView(input, matchWidth())
+        layout.addView(input, matchWidth().apply { minHeight = dp(180) })
+        layout.addView(label("Changes are applied when you choose an action below.", 11, false, C_MUTED).apply {
+            setPadding(dp(2), dp(7), 0, dp(3))
+        })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(smallButton("Analyse") { analyseText() }, LinearLayout.LayoutParams(0, dp(46), 1f))
-        row.addView(smallButton("Save") { saveCapture() }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(6) })
-        row.addView(smallButton("Copy") { copyText() }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(6) })
-        layout.addView(row, matchWidth().apply { topMargin = dp(10) })
-        AlertDialog.Builder(this).setView(layout).setNegativeButton("Close", null).create().also { dialog ->
-            dialog.setOnShowListener { dialog.window?.setBackgroundDrawable(roundedDrawable(C_WHITE, 22, C_BORDER)) }
-            dialog.show()
-        }
+        row.addView(smallButton("Analyse") { analyseText() }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        row.addView(smallButton("Save") { saveCapture() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(7) })
+        row.addView(smallButton("Copy") { copyText() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(7) })
+        layout.addView(row, matchWidth().apply { topMargin = dp(12) })
+        val dialog = AlertDialog.Builder(this).setView(layout).setNegativeButton("Close", null).create()
+        dialog.setOnShowListener { dialog.window?.setBackgroundDrawable(roundedDrawable(C_WHITE, 24, C_BORDER)) }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.94f).toInt(), -2)
     }
 
     private fun showNavigationMenu() {
@@ -380,11 +399,16 @@ class MainActivity : ComponentActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             setPadding(dp(4), dp(10), dp(4), dp(9))
-            background = cardBackground(C_WHITE, 16); elevation = dp(2).toFloat()
-            addView(label(glyph, 33, true, tint).apply { gravity = Gravity.CENTER })
+            background = cardBackground(C_WHITE, 16)
+            elevation = dp(2).toFloat()
+            minimumHeight = dp(112)
+            contentDescription = "$title. $subtitle"
+            addView(label(glyph, 31, true, tint).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
             addView(label(title, 12, true, C_NAVY).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
             addView(label(subtitle, 11, false, C_BODY).apply { gravity = Gravity.CENTER })
-            isClickable = true; isFocusable = true; setOnClickListener { callback() }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { callback() }
         }
 
     private fun equalTileParams() = LinearLayout.LayoutParams(0, dp(112), 1f)
@@ -411,7 +435,8 @@ class MainActivity : ComponentActivity() {
         )
         items.forEachIndexed { index, item ->
             val tile = quickTile(item.first, item.second.replace("\\n", "\n"), item.third) { }
-            row.addView(tile, LinearLayout.LayoutParams(0, dp(92), 1f).apply { if (index > 0) leftMargin = dp(5) })
+            tile.contentDescription = "Quick action tile"
+            row.addView(tile, LinearLayout.LayoutParams(0, dp(96), 1f).apply { if (index > 0) leftMargin = dp(5) })
         }
         actions.addView(row)
         actions.addView(label("Add content to see available actions.", 11, false, C_MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, 0) })
@@ -792,32 +817,84 @@ class MainActivity : ComponentActivity() {
         if (!::history.isInitialized) return
         history.removeAllViews()
         val captures = db.recent(limit = 5)
-        if (captures.isEmpty()) { history.addView(label("Nothing saved yet.", 12, false, C_MUTED).apply { setPadding(dp(10), dp(12), dp(10), dp(12)) }); return }
+        if (captures.isEmpty()) {
+            val empty = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(20), dp(18), dp(20))
+                background = roundedDrawable(C_SURFACE, 16, C_BORDER)
+            }
+            empty.addView(label("▤", 30, true, C_BLUE).apply { gravity = Gravity.CENTER })
+            empty.addView(label("Your captures will appear here", 14, true, C_NAVY).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(6), 0, dp(3))
+            })
+            empty.addView(label("Save content from Workspace to build your history.", 12, false, C_MUTED).apply {
+                gravity = Gravity.CENTER
+            })
+            history.addView(empty)
+            return
+        }
         captures.forEachIndexed { index, capture ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(7), dp(9), dp(7), dp(9)) }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(10), dp(8), dp(10))
+                minimumHeight = dp(66)
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Open saved capture"
+                setOnClickListener { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() }
+            }
             val glyph = if (capture.text.contains("http", true)) "▤" else "▧"
             val iconHolder = LinearLayout(this).apply { gravity = Gravity.CENTER; background = roundedDrawable(C_ICON_BG, 12, C_ICON_BG) }
             iconHolder.addView(label(glyph, 24, true, C_BLUE).apply { gravity = Gravity.CENTER })
             row.addView(iconHolder, LinearLayout.LayoutParams(dp(48), dp(46)).apply { rightMargin = dp(10) })
             val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            body.addView(label(capture.text.replace('\n', ' ').take(34), 12, true, C_NAVY))
-            body.addView(label("Saved on this device", 10, false, C_MUTED))
+            body.addView(label(capture.text.replace('\n', ' ').take(54), 13, true, C_NAVY).apply {
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            body.addView(label("Saved on this device", 11, false, C_MUTED))
             row.addView(body, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(textButton("›", 24, C_NAVY) { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() })
-            row.addView(textButton("×", 22, Color.parseColor("#B42318")) { confirmDeleteCapture(capture.id, "") })
+            row.addView(textButton("›", 24, C_NAVY) { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() }.apply {
+                contentDescription = "Open capture"
+                minimumWidth = dp(44)
+                minimumHeight = dp(44)
+            })
+            row.addView(textButton("×", 22, Color.parseColor("#B42318")) { confirmDeleteCapture(capture.id, "") }.apply {
+                contentDescription = "Delete capture"
+                minimumWidth = dp(44)
+                minimumHeight = dp(44)
+            })
             history.addView(row)
             if (index < captures.lastIndex) history.addView(View(this).apply { setBackgroundColor(C_BORDER) }, LinearLayout.LayoutParams(-1, dp(1)))
         }
     }
 
     private fun smallButton(text: String, callback: () -> Unit) = Button(this).apply {
-        this.text = text; textSize = 11f; isAllCaps = false; minHeight = dp(42); setTextColor(C_BLUE_DARK)
-        background = roundedDrawable(C_BUTTON_BG, 12, C_BORDER); setOnClickListener { callback() }
+        this.text = text
+        textSize = 13f
+        isAllCaps = false
+        minHeight = dp(46)
+        minimumHeight = dp(46)
+        setPadding(dp(12), dp(8), dp(12), dp(8))
+        setTextColor(C_BLUE_DARK)
+        background = roundedDrawable(C_BUTTON_BG, 12, C_BORDER)
+        setOnClickListener { callback() }
     }
 
     private fun textButton(text: String, size: Int, tint: Int, callback: () -> Unit) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(tint); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.NORMAL)
-        isClickable = true; isFocusable = true; setOnClickListener { callback() }
+        this.text = text
+        textSize = size.toFloat()
+        setTextColor(tint)
+        gravity = Gravity.CENTER
+        setTypeface(typeface, Typeface.NORMAL)
+        minimumWidth = dp(44)
+        minimumHeight = dp(44)
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { callback() }
     }
 
     private fun sectionTitle(text: String) = label(text, 19, true, C_NAVY).apply {
@@ -825,7 +902,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun label(text: String, size: Int, bold: Boolean, tint: Int) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(tint); if (bold) setTypeface(typeface, Typeface.BOLD)
+        this.text = text
+        textSize = size.toFloat()
+        setTextColor(tint)
+        includeFontPadding = false
+        if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
     private fun cardBackground(fill: Int, radius: Int) = roundedDrawable(fill, radius, C_BORDER)
