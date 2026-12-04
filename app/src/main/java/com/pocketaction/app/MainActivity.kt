@@ -592,6 +592,9 @@ class MainActivity : ComponentActivity() {
         }
 
         dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(roundedDrawable(C_WHITE, 22, C_BORDER))
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(C_BLUE)
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(C_BODY)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val combined = extractedByImage.mapIndexedNotNull { index, text ->
