@@ -415,11 +415,22 @@ class MainActivity : ComponentActivity() {
 
     private fun quickTile(glyph: String, title: String, tint: Int, callback: () -> Unit): LinearLayout =
         LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(dp(2), dp(7), dp(2), dp(7))
-            background = cardBackground(C_WHITE, 15); elevation = dp(2).toFloat()
-            addView(label(glyph, 28, true, tint).apply { gravity = Gravity.CENTER })
-            addView(label(title, 10, true, C_NAVY).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(3), dp(8), dp(3), dp(8))
+            background = cardBackground(C_WHITE, 15)
+            elevation = dp(2).toFloat()
+            minimumHeight = dp(96)
+            contentDescription = "Example quick action: $title"
+            isFocusable = false
+            addView(label(glyph, 27, true, tint).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+            addView(label(title, 11, true, C_NAVY).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(5), 0, 0)
+            })
         }
 
     private fun showEmptyActions() {
