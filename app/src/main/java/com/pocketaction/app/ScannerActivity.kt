@@ -84,7 +84,6 @@ class ScannerActivity : ComponentActivity() {
             textSize = 13f
             setTextColor(0xFFE6EEFF.toInt())
             setPadding(0, dp(6), 0, 0)
-            contentDescription = text
             accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         header.addView(status)
