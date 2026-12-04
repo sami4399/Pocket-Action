@@ -301,7 +301,8 @@ class MainActivity : ComponentActivity() {
             contentDescription = "Editable extracted or shared content"
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
-        layout.addView(input, matchWidth().apply { minHeight = dp(180) })
+        input.minHeight = dp(180)
+        layout.addView(input, matchWidth())
         layout.addView(label("Changes are applied when you choose an action below.", 11, false, C_MUTED).apply {
             setPadding(dp(2), dp(7), 0, dp(3))
         })
