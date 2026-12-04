@@ -84,6 +84,8 @@ class ScannerActivity : ComponentActivity() {
             textSize = 13f
             setTextColor(0xFFE6EEFF.toInt())
             setPadding(0, dp(6), 0, 0)
+            contentDescription = text
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         header.addView(status)
         overlay.addView(header, LinearLayout.LayoutParams(-1, -2))
@@ -94,6 +96,9 @@ class ScannerActivity : ComponentActivity() {
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setPadding(dp(24), dp(13), dp(24), dp(13))
+            minimumHeight = dp(48)
+            minimumWidth = dp(48)
+            contentDescription = "Close scanner and return"
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(0xFF0878F9.toInt(), 0xFF0758D6.toInt())
@@ -137,7 +142,8 @@ class ScannerActivity : ComponentActivity() {
                 provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (error: Exception) {
                 if (!finished.get() && !isFinishing && !isDestroyed) {
-                    status.text = "Unable to start camera. Please try again."
+                    status.text = "Camera unavailable. Check permission and try again."
+                    status.setTextColor(0xFFFFD6D6.toInt())
                 }
                 android.util.Log.e("PocketScanner", "Camera start failed", error)
             }
