@@ -377,11 +377,24 @@ class MainActivity : ComponentActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, dp(8), 0, dp(8))
+                minimumHeight = dp(62)
                 contentDescription = "Saved capture ${index + 1}"
             }
-            row.addView(label(capture.text.replace('\n', ' ').take(180), 13, true, C_NAVY), LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(smallButton("Open") { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() })
-            row.addView(smallButton("Delete") { confirmDeleteCapture(capture.id, query) }.apply { setTextColor(Color.parseColor("#B42318")) }, LinearLayout.LayoutParams(-2, dp(42)).apply { leftMargin = dp(5) })
+            row.addView(label(capture.text.replace('\n', ' ').take(180), 13, true, C_NAVY).apply {
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(smallButton("Open") {
+                ensureInput().setText(capture.text)
+                analyseText()
+                showWorkspaceDialog()
+            }.apply { contentDescription = "Open saved capture" })
+            row.addView(smallButton("Delete") {
+                confirmDeleteCapture(capture.id, query)
+            }.apply {
+                setTextColor(Color.parseColor("#B42318"))
+                contentDescription = "Delete saved capture"
+            }, LinearLayout.LayoutParams(-2, dp(46)).apply { leftMargin = dp(5) })
             body.addView(row)
             if (index < matches.lastIndex) body.addView(View(this).apply { setBackgroundColor(C_BORDER) }, LinearLayout.LayoutParams(-1, dp(1)))
         }
