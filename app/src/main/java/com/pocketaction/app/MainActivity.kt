@@ -107,7 +107,9 @@ class MainActivity : ComponentActivity() {
 
         // Centered brand header, with menu and search kept at the edges.
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        header.addView(textButton("☰", 27, C_NAVY) { showNavigationMenu() }, LinearLayout.LayoutParams(dp(42), dp(54)))
+        header.addView(textButton("☰", 27, C_NAVY) { showNavigationMenu() }.apply {
+            contentDescription = "Open navigation menu"
+        }, LinearLayout.LayoutParams(dp(48), dp(54)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; clipChildren = false }
         val logo = label("P", 25, true, C_WHITE).apply {
             gravity = Gravity.CENTER
@@ -119,7 +121,9 @@ class MainActivity : ComponentActivity() {
         titleBlock.addView(label("v1.0.0", 12, false, C_VERSION).apply { gravity = Gravity.CENTER; alpha = 0.55f })
         brand.addView(titleBlock)
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(textButton("⌕", 30, C_NAVY) { showSearchDialog() }, LinearLayout.LayoutParams(dp(42), dp(54)))
+        header.addView(textButton("⌕", 30, C_NAVY) { showSearchDialog() }.apply {
+            contentDescription = "Search saved captures"
+        }, LinearLayout.LayoutParams(dp(48), dp(54)))
         content.addView(header, matchWidth().apply { bottomMargin = dp(12) })
 
         // Hero banner: restrained pale blue, with a prominent Scan control.
