@@ -61,7 +61,16 @@ class ScannerActivity : ComponentActivity() {
         root.addView(previewView, FrameLayout.LayoutParams(-1, -1))
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(24))
+            setPadding(dp(16), dp(18), dp(16), dp(24))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xD9101A4A.toInt())
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), 0x667FAEFF)
+            }
         }
         val title = TextView(this).apply {
             text = if (mode == MODE_QR) "Scan QR Code" else "Camera Text Scan"
@@ -69,21 +78,32 @@ class ScannerActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
-        overlay.addView(title)
+        header.addView(title)
         status = TextView(this).apply {
             text = if (mode == MODE_QR) "Place a QR code inside the camera view." else "Point the camera at clear, readable text."
             textSize = 13f
-            setTextColor(Color.WHITE)
+            setTextColor(0xFFE6EEFF.toInt())
             setPadding(0, dp(6), 0, 0)
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        overlay.addView(status)
+        header.addView(status)
+        overlay.addView(header, LinearLayout.LayoutParams(-1, -2))
         val close = TextView(this).apply {
-            text = "Close"
+            text = "Close Scanner"
             textSize = 15f
             setTextColor(Color.WHITE)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            setBackgroundColor(0x66000000)
+            setPadding(dp(24), dp(13), dp(24), dp(13))
+            minimumHeight = dp(48)
+            minimumWidth = dp(48)
+            contentDescription = "Close scanner and return"
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xFF0878F9.toInt(), 0xFF0758D6.toInt())
+            ).apply { cornerRadius = dp(16).toFloat() }
+            isClickable = true
+            isFocusable = true
             setOnClickListener { finish() }
         }
         val bottom = FrameLayout(this).apply {
@@ -121,7 +141,8 @@ class ScannerActivity : ComponentActivity() {
                 provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (error: Exception) {
                 if (!finished.get() && !isFinishing && !isDestroyed) {
-                    status.text = "Unable to start camera. Please try again."
+                    status.text = "Camera unavailable. Check permission and try again."
+                    status.setTextColor(0xFFFFD6D6.toInt())
                 }
                 android.util.Log.e("PocketScanner", "Camera start failed", error)
             }
