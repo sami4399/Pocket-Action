@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
         heroCopy.addView(label("Share text or images from any app. We'll find useful details and prepare actions for you.", 13, false, C_BODY).apply {
             setPadding(0, dp(7), dp(8), 0)
         })
-        statusText = label("Ready when you are", 10, false, C_MUTED).apply { setPadding(0, dp(6), 0, 0) }
+        statusText = label("Ready when you are", 12, false, C_MUTED).apply { setPadding(0, dp(6), 0, 0) }
         heroCopy.addView(statusText)
         hero.addView(heroCopy, LinearLayout.LayoutParams(0, -2, 1f))
         val scanTile = LinearLayout(this).apply {
@@ -454,8 +454,8 @@ class MainActivity : ComponentActivity() {
             minimumHeight = dp(112)
             contentDescription = "$title. $subtitle"
             addView(label(glyph, 31, true, tint).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
-            addView(label(title, 12, true, C_NAVY).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
-            addView(label(subtitle, 11, false, C_BODY).apply { gravity = Gravity.CENTER })
+            addView(label(title, 13, true, C_NAVY).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
+            addView(label(subtitle, 12, false, C_BODY).apply { gravity = Gravity.CENTER })
             isClickable = true
             isFocusable = true
             setOnClickListener { callback() }
@@ -477,7 +477,7 @@ class MainActivity : ComponentActivity() {
                 gravity = Gravity.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             })
-            addView(label(title, 11, true, C_NAVY).apply {
+            addView(label(title, 12, true, C_NAVY).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(5), 0, 0)
             })
@@ -509,7 +509,7 @@ class MainActivity : ComponentActivity() {
                 if (rowIndex > 0) topMargin = dp(7)
             })
         }
-        actions.addView(label("Add content to see available actions.", 11, false, C_MUTED).apply {
+        actions.addView(label("Add content to see available actions.", 12, false, C_MUTED).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(9), 0, 0)
         })
@@ -928,7 +928,7 @@ class MainActivity : ComponentActivity() {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
-            body.addView(label("Saved on this device", 11, false, C_MUTED))
+            body.addView(label("Saved on this device", 12, false, C_MUTED))
             row.addView(body, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(textButton("›", 24, C_NAVY) { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() }.apply {
                 contentDescription = "Open capture"
