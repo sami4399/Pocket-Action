@@ -287,7 +287,7 @@ class MainActivity : ComponentActivity() {
 
     private fun showNavigationMenu() {
         val items = arrayOf("Home", "Workspace — Review & Process", "Recent Captures", "Batch Process", "Settings", "About Pocket Action")
-        AlertDialog.Builder(this).setTitle("Pocket Action").setItems(items) { _, which ->
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Pocket Action").setItems(items) { _, which ->
             when (which) {
                 0 -> findViewById<ScrollView>(ROOT_SCROLL_ID)?.smoothScrollTo(0, 0)
                 1 -> showWorkspaceDialog()
@@ -296,23 +296,23 @@ class MainActivity : ComponentActivity() {
                 4 -> showSettings()
                 5 -> showAbout()
             }
-        }.show()
+        })
     }
 
     private fun showSettings() {
         val message = "Appearance: White theme with subtle blue accents\nOCR: On-device Latin text recognition\nStorage: Captures are stored locally on this device\nPrivacy: Camera is requested only when you start scanning. No contacts, SMS, location or notification access."
-        AlertDialog.Builder(this).setTitle("Settings").setMessage(message).setPositiveButton("Done", null).show()
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Settings").setMessage(message).setPositiveButton("Done", null))
     }
 
     private fun showAbout() {
-        AlertDialog.Builder(this).setTitle("Pocket Action").setMessage("Version 1.0.0\n\nTurn shared content into useful actions.\n\nPocket Action processes content you explicitly share, select or scan. Captures remain on this device unless you choose to share them.").setPositiveButton("Done", null).show()
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Pocket Action").setMessage("Version 1.0.0\n\nTurn shared content into useful actions.\n\nPocket Action processes content you explicitly share, select or scan. Captures remain on this device unless you choose to share them.").setPositiveButton("Done", null))
     }
 
     private fun showSearchDialog() {
         val query = EditText(this).apply { hint = "Search all saved captures"; textSize = 15f }
-        AlertDialog.Builder(this).setTitle("Search Pocket Action").setView(query)
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Search Pocket Action").setView(query)
             .setPositiveButton("Search") { _, _ -> showHistoryFiltered(query.text.toString()) }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null))
     }
 
     private fun showAllHistory() = showHistoryFiltered("")
@@ -334,23 +334,33 @@ class MainActivity : ComponentActivity() {
             .setView(ScrollView(this).apply { addView(body) })
             .setNegativeButton("Done", null)
         if (query.isBlank() && matches.isNotEmpty()) builder.setNeutralButton("Clear All") { _, _ -> confirmClearAll() }
-        builder.show()
+        showStyledDialog(builder)
     }
 
     private fun confirmDeleteCapture(id: Long, query: String) {
-        AlertDialog.Builder(this).setTitle("Delete saved capture?")
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Delete saved capture?")
             .setMessage("This removes the selected capture from this device.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ -> db.delete(id); refreshHistory(); showHistoryFiltered(query) }
-            .show()
+            .setPositiveButton("Delete") { _, _ -> db.delete(id); refreshHistory(); showHistoryFiltered(query) })
     }
 
     private fun confirmClearAll() {
-        AlertDialog.Builder(this).setTitle("Clear all saved captures?")
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Clear all saved captures?")
             .setMessage("This permanently deletes all Pocket Action captures stored on this device.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Clear All") { _, _ -> db.clearAll(); refreshHistory(); toast("Saved captures deleted") }
-            .show()
+            .setPositiveButton("Clear All") { _, _ -> db.clearAll(); refreshHistory(); toast("Saved captures deleted") })
+    }
+
+    private fun showStyledDialog(builder: AlertDialog.Builder): AlertDialog {
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(roundedDrawable(C_WHITE, 22, C_BORDER))
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(C_BLUE)
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(C_BODY)
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(C_BLUE_DARK)
+        }
+        dialog.show()
+        return dialog
     }
 
     private fun sectionContainer() = LinearLayout(this).apply {
@@ -728,7 +738,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showCopyFallback(message: String, buttonLabel: String, content: String) {
-        AlertDialog.Builder(this).setTitle("Alternative available").setMessage(message)
+        showStyledDialog(AlertDialog.Builder(this).setTitle("Alternative available").setMessage(message)
             .setNegativeButton("Close", null)
             .setPositiveButton(buttonLabel) { _, _ ->
                 if (content.isNotBlank()) {
@@ -736,7 +746,7 @@ class MainActivity : ComponentActivity() {
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Pocket Action", content))
                     toast("Copied to clipboard")
                 }
-            }.show()
+            })
     }
 
     private fun createCalendarEvent(source: String, detectedDate: String) {
