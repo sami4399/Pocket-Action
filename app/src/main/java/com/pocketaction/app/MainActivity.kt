@@ -347,7 +347,31 @@ class MainActivity : ComponentActivity() {
     private fun showHistoryFiltered(query: String) {
         val matches = db.search(query)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), dp(8)) }
-        if (matches.isEmpty()) body.addView(label(if (query.isBlank()) "Nothing saved yet." else "No matching captures.", 13, false, C_BODY))
+        if (matches.isEmpty()) {
+            val emptyState = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(20), dp(24), dp(20), dp(24))
+                background = roundedDrawable(C_SURFACE, 16, C_BORDER)
+            }
+            emptyState.addView(label("▤", 30, true, C_BLUE).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+            emptyState.addView(label(
+                if (query.isBlank()) "Nothing saved yet" else "No matching captures",
+                15, true, C_NAVY
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(8), 0, dp(4))
+            })
+            emptyState.addView(label(
+                if (query.isBlank()) "Save content from Workspace and it will appear here."
+                else "Try another search term or clear your search.",
+                12, false, C_MUTED
+            ).apply { gravity = Gravity.CENTER })
+            body.addView(emptyState, matchWidth())
+        }
         matches.forEachIndexed { index, capture ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
