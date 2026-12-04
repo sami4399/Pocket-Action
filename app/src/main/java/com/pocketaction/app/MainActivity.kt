@@ -149,10 +149,17 @@ class MainActivity : ComponentActivity() {
             elevation = dp(4).toFloat()
             isClickable = true
             isFocusable = true
+            contentDescription = "Scan QR codes or capture text with the camera"
             setOnClickListener { showScanModePopup() }
         }
-        scanTile.addView(label("▣", 38, true, C_WHITE).apply { gravity = Gravity.CENTER })
-        scanTile.addView(label("Scan", 16, true, C_WHITE).apply { gravity = Gravity.CENTER })
+        scanTile.addView(label("▣", 38, true, C_WHITE).apply {
+            gravity = Gravity.CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        })
+        scanTile.addView(label("Scan", 16, true, C_WHITE).apply {
+            gravity = Gravity.CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        })
         hero.addView(scanTile, LinearLayout.LayoutParams(dp(112), dp(118)).apply { leftMargin = dp(6) })
         content.addView(hero, matchWidth().apply { bottomMargin = dp(14) })
 
@@ -179,6 +186,7 @@ class MainActivity : ComponentActivity() {
         content.addView(sectionTitle("Workspace"), matchWidth().apply { bottomMargin = dp(7) })
         val workspaceCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            contentDescription = "Workspace. Review, edit and process extracted content"
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = cardBackground(C_WHITE, 20)
             elevation = dp(2).toFloat()
@@ -341,7 +349,12 @@ class MainActivity : ComponentActivity() {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), dp(8)) }
         if (matches.isEmpty()) body.addView(label(if (query.isBlank()) "Nothing saved yet." else "No matching captures.", 13, false, C_BODY))
         matches.forEachIndexed { index, capture ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(8), 0, dp(8))
+                contentDescription = "Saved capture ${index + 1}"
+            }
             row.addView(label(capture.text.replace('\n', ' ').take(180), 13, true, C_NAVY), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(smallButton("Open") { ensureInput().setText(capture.text); analyseText(); showWorkspaceDialog() })
             row.addView(smallButton("Delete") { confirmDeleteCapture(capture.id, query) }.apply { setTextColor(Color.parseColor("#B42318")) }, LinearLayout.LayoutParams(-2, dp(42)).apply { leftMargin = dp(5) })
@@ -421,7 +434,7 @@ class MainActivity : ComponentActivity() {
             background = cardBackground(C_WHITE, 15)
             elevation = dp(2).toFloat()
             minimumHeight = dp(96)
-            contentDescription = "Example quick action: $title"
+            contentDescription = "Example quick action: ${title.replace("\n", " ")}"
             isFocusable = false
             addView(label(glyph, 27, true, tint).apply {
                 gravity = Gravity.CENTER
@@ -446,7 +459,6 @@ class MainActivity : ComponentActivity() {
         )
         items.forEachIndexed { index, item ->
             val tile = quickTile(item.first, item.second.replace("\\n", "\n"), item.third) { }
-            tile.contentDescription = "Quick action tile"
             row.addView(tile, LinearLayout.LayoutParams(0, dp(96), 1f).apply { if (index > 0) leftMargin = dp(5) })
         }
         actions.addView(row)
