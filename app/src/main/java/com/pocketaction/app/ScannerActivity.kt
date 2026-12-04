@@ -143,51 +143,52 @@ class ScannerActivity : ComponentActivity() {
                 return
             }
             val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
-            val canRecognize = synchronized(resourceLock) {
-                if (finished.get() || recognizersClosed) {
-                    false
-                } else {
-                    activeRecognitionTasks++
-                    taskCounted = true
-                    true
-                }
-            }
-
-            if (!canRecognize) {
-                completeFrame(proxy)
-                return
-            }
-
             if (mode == MODE_QR) {
-                val scanner = synchronized(resourceLock) {
-                    qrScanner ?: BarcodeScanning.getClient().also { qrScanner = it }
+                val task = synchronized(resourceLock) {
+                    if (finished.get() || recognizersClosed) {
+                        null
+                    } else {
+                        val scanner = qrScanner ?: BarcodeScanning.getClient().also { qrScanner = it }
+                        activeRecognitionTasks++
+                        taskCounted = true
+                        scanner.process(image)
+                    }
                 }
-                scanner.process(image)
-                    .addOnSuccessListener { codes ->
-                        val value = codes.firstNotNullOfOrNull { it.rawValue }
-                        if (!value.isNullOrBlank()) finishWithResult(value)
-                    }
-                    .addOnFailureListener {
-                        android.util.Log.w("PocketScanner", "QR analysis failed", it)
-                    }
-                    .addOnCompleteListener {
-                        completeRecognition(proxy)
-                    }
+                if (task == null) {
+                    completeFrame(proxy)
+                    return
+                }
+                task.addOnSuccessListener { codes ->
+                    val value = codes.firstNotNullOfOrNull { it.rawValue }
+                    if (!value.isNullOrBlank()) finishWithResult(value)
+                }.addOnFailureListener {
+                    android.util.Log.w("PocketScanner", "QR analysis failed", it)
+                }.addOnCompleteListener {
+                    completeRecognition(proxy)
+                }
             } else {
-                val recognizer = synchronized(resourceLock) {
-                    textRecognizer
-                        ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { textRecognizer = it }
+                val task = synchronized(resourceLock) {
+                    if (finished.get() || recognizersClosed) {
+                        null
+                    } else {
+                        val recognizer = textRecognizer
+                            ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { textRecognizer = it }
+                        activeRecognitionTasks++
+                        taskCounted = true
+                        recognizer.process(image)
+                    }
                 }
-                recognizer.process(image)
-                    .addOnSuccessListener { result ->
-                        if (result.text.isNotBlank() && result.text.length >= 4) finishWithResult(result.text)
-                    }
-                    .addOnFailureListener {
-                        android.util.Log.w("PocketScanner", "Text analysis failed", it)
-                    }
-                    .addOnCompleteListener {
-                        completeRecognition(proxy)
-                    }
+                if (task == null) {
+                    completeFrame(proxy)
+                    return
+                }
+                task.addOnSuccessListener { result ->
+                    if (result.text.isNotBlank() && result.text.length >= 4) finishWithResult(result.text)
+                }.addOnFailureListener {
+                    android.util.Log.w("PocketScanner", "Text analysis failed", it)
+                }.addOnCompleteListener {
+                    completeRecognition(proxy)
+                }
             }
         } catch (error: Exception) {
             android.util.Log.w("PocketScanner", "Frame analysis setup failed", error)
