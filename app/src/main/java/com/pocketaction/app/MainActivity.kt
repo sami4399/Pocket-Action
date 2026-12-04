@@ -481,12 +481,25 @@ class MainActivity : ComponentActivity() {
             Triple("▦", "Calendar", Color.parseColor("#F28A16")),
             Triple("↗", "Open\\nLink", Color.parseColor("#0DB5B0"))
         )
-        items.forEachIndexed { index, item ->
-            val tile = quickTile(item.first, item.second.replace("\\n", "\n"), item.third) { }
-            row.addView(tile, LinearLayout.LayoutParams(0, dp(96), 1f).apply { if (index > 0) leftMargin = dp(5) })
+        items.chunked(3).forEachIndexed { rowIndex, rowItems ->
+            val actionRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            rowItems.forEachIndexed { index, item ->
+                val tile = quickTile(item.first, item.second.replace("\\n", "\n"), item.third) { }
+                actionRow.addView(
+                    tile,
+                    LinearLayout.LayoutParams(0, dp(96), 1f).apply {
+                        if (index > 0) leftMargin = dp(7)
+                    }
+                )
+            }
+            actions.addView(actionRow, matchWidth().apply {
+                if (rowIndex > 0) topMargin = dp(7)
+            })
         }
-        actions.addView(row)
-        actions.addView(label("Add content to see available actions.", 11, false, C_MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, 0) })
+        actions.addView(label("Add content to see available actions.", 11, false, C_MUTED).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(9), 0, 0)
+        })
     }
 
     private fun showDetectedActions(items: List<Pair<String, () -> Unit>>) {
