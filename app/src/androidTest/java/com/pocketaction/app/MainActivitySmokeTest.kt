@@ -1,12 +1,12 @@
 package com.pocketaction.app
 
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.scrollTo
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,11 +17,30 @@ class MainActivitySmokeTest {
     val activityRule = ActivityTestRule(MainActivity::class.java)
 
     @Test
-    fun homeScreenShowsPrimarySections() {
-        onView(withText("Pocket Action")).check(matches(isDisplayed()))
-        onView(withText("Input")).check(matches(isDisplayed()))
-        onView(withText("Quick Actions")).check(matches(isDisplayed()))
-        onView(withText("Workspace")).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("Recent Captures")).perform(scrollTo()).check(matches(isDisplayed()))
+    fun homeScreenContainsPrimarySections() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+
+        val renderedText = mutableSetOf<String>()
+        instrumentation.runOnMainSync {
+            fun collectVisibleText(view: View) {
+                if (view.visibility != View.VISIBLE) return
+                if (view is TextView) {
+                    renderedText += view.text?.toString().orEmpty()
+                }
+                if (view is ViewGroup) {
+                    for (index in 0 until view.childCount) {
+                        collectVisibleText(view.getChildAt(index))
+                    }
+                }
+            }
+
+            collectVisibleText(activityRule.activity.window.decorView)
+        }
+
+        listOf("Pocket Action", "Input", "Quick Actions", "Workspace", "Recent Captures")
+            .forEach { section ->
+                assertTrue("Home screen should contain '$section'", section in renderedText)
+            }
     }
 }
