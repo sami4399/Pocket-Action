@@ -180,7 +180,7 @@ class ScannerActivity : ComponentActivity() {
                     return
                 }
                 task.addOnSuccessListener { codes ->
-                    val value = codes.firstNotNullOfOrNull { it.rawValue }
+                    val value = ScanResultPolicy.firstUsableBarcode(codes.map { it.rawValue })
                     if (!value.isNullOrBlank()) finishWithResult(value)
                 }.addOnFailureListener {
                     android.util.Log.w("PocketScanner", "QR analysis failed", it)
@@ -204,7 +204,7 @@ class ScannerActivity : ComponentActivity() {
                     return
                 }
                 task.addOnSuccessListener { result ->
-                    if (result.text.isNotBlank() && result.text.length >= 4) finishWithResult(result.text)
+                    if (ScanResultPolicy.isUsableText(result.text)) finishWithResult(result.text)
                 }.addOnFailureListener {
                     android.util.Log.w("PocketScanner", "Text analysis failed", it)
                 }.addOnCompleteListener {
