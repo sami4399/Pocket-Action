@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   verify:
-    name: Test, lint and build
+    name: Test, lint, emulator and build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - name: Check out source
@@ -34,14 +34,25 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Android SDK and emulator image
+        run: |
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
 
       - name: Run JVM unit tests
         run: gradle --no-daemon testDebugUnitTest
 
       - name: Run Android Lint
         run: gradle --no-daemon lintDebug
+
+      - name: Run Android instrumentation tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon connectedDebugAndroidTest
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
@@ -55,6 +66,8 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
+            app/build/reports/androidTests/connected/
+            app/build/outputs/androidTest-results/connected/
             app/build/reports/lint-results-debug.html
 
       - name: Upload debug APK
