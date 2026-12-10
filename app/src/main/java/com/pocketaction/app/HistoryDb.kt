@@ -48,7 +48,7 @@ class HistoryDb(context: Context) :
      */
     fun search(query: String): List<SavedCapture> {
         val normalized = query.trim()
-        if (normalized.isEmpty()) return emptyList()
+        if (normalized.isEmpty()) return recent()
         return queryCaptures("instr(lower(body), lower(?)) > 0", arrayOf(normalized), null)
     }
 
