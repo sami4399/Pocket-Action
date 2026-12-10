@@ -3,6 +3,7 @@ package com.pocketaction.app
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.ActivityTestRule
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -20,7 +21,7 @@ class MainActivitySmokeTest {
         onView(withText("Pocket Action")).check(matches(isDisplayed()))
         onView(withText("Input")).check(matches(isDisplayed()))
         onView(withText("Quick Actions")).check(matches(isDisplayed()))
-        onView(withText("Workspace")).check(matches(isDisplayed()))
-        onView(withText("Recent Captures")).check(matches(isDisplayed()))
+        onView(withText("Workspace")).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withText("Recent Captures")).perform(scrollTo()).check(matches(isDisplayed()))
     }
 }
