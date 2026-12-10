@@ -3,6 +3,7 @@ package com.pocketaction.app
 import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -101,7 +102,8 @@ class MainActivity : ComponentActivity() {
     private fun buildUi() {
         window.statusBarColor = C_WHITE
         window.navigationBarColor = C_WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = if (isNightMode) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(C_WHITE) }
         val scroll = ScrollView(this).apply { id = ROOT_SCROLL_ID; isFillViewport = true; clipToPadding = false }
@@ -116,7 +118,7 @@ class MainActivity : ComponentActivity() {
             contentDescription = "Open navigation menu"
         }, LinearLayout.LayoutParams(dp(48), dp(54)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; clipChildren = false }
-        val logo = label("P", 25, true, C_WHITE).apply {
+        val logo = label("P", 25, true, Color.WHITE).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(C_BLUE, C_BLUE_DARK)).apply { cornerRadius = dp(13).toFloat() }
         }
@@ -136,7 +138,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(17), dp(14), dp(17))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.parseColor("#F8FBFF"), Color.parseColor("#EAF4FF"))).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(C_SURFACE, C_ICON_BG)).apply {
                 cornerRadius = dp(24).toFloat(); setStroke(dp(1), C_BORDER)
             }
         }
@@ -161,11 +163,11 @@ class MainActivity : ComponentActivity() {
             contentDescription = "Scan QR codes or capture text with the camera"
             setOnClickListener { showScanModePopup() }
         }
-        scanTile.addView(label("▣", 38, true, C_WHITE).apply {
+        scanTile.addView(label("▣", 38, true, Color.WHITE).apply {
             gravity = Gravity.CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         })
-        scanTile.addView(label("Scan", 16, true, C_WHITE).apply {
+        scanTile.addView(label("Scan", 16, true, Color.WHITE).apply {
             gravity = Gravity.CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         })
@@ -337,7 +339,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showSettings() {
-        val message = "Appearance: White theme with subtle blue accents\nOCR: On-device Latin text recognition\nStorage: Captures are stored locally on this device\nPrivacy: Camera is requested only when you start scanning. No contacts, SMS, location or notification access."
+        val message = "Appearance: Follows your Android system light or dark theme\nOCR: On-device Latin text recognition\nStorage: Captures are stored locally on this device\nPrivacy: Camera is requested only when you start scanning. No contacts, SMS, location or notification access."
         showStyledDialog(AlertDialog.Builder(this).setTitle("Settings").setMessage(message).setPositiveButton("Done", null))
     }
 
@@ -1016,20 +1018,24 @@ class MainActivity : ComponentActivity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
+    private val isNightMode: Boolean
+        get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private val C_WHITE get() = if (isNightMode) 0xFF121826.toInt() else Color.WHITE
+    private val C_NAVY get() = if (isNightMode) 0xFFE8EDF7.toInt() else 0xFF101A4A.toInt()
+    private val C_BLUE get() = if (isNightMode) 0xFF4C9AFF.toInt() else 0xFF0878F9.toInt()
+    private val C_BLUE_DARK get() = if (isNightMode) 0xFF2F7DE8.toInt() else 0xFF0758D6.toInt()
+    private val C_BODY get() = if (isNightMode) 0xFFC4CBD8.toInt() else 0xFF343B52.toInt()
+    private val C_MUTED get() = if (isNightMode) 0xFF9AA6B8.toInt() else 0xFF818A9D.toInt()
+    private val C_VERSION get() = if (isNightMode) 0xFF9AA6B8.toInt() else 0xFF8EA2C2.toInt()
+    private val C_BORDER get() = if (isNightMode) 0xFF303B4D.toInt() else 0xFFD7E3F3.toInt()
+    private val C_ICON_BG get() = if (isNightMode) 0xFF1C293A.toInt() else 0xFFF1F7FF.toInt()
+    private val C_SURFACE get() = if (isNightMode) 0xFF172131.toInt() else 0xFFFAFCFF.toInt()
+    private val C_BUTTON_BG get() = if (isNightMode) 0xFF1C293A.toInt() else 0xFFF4F8FF.toInt()
+
     companion object {
         private const val MAX_SHARED_IMAGES = 10
         private const val TAG = "PocketAction"
         private const val ROOT_SCROLL_ID = 0x504143
-        private const val C_WHITE = Color.WHITE
-        private const val C_NAVY = 0xFF101A4A.toInt()
-        private const val C_BLUE = 0xFF0878F9.toInt()
-        private const val C_BLUE_DARK = 0xFF0758D6.toInt()
-        private const val C_BODY = 0xFF343B52.toInt()
-        private const val C_MUTED = 0xFF818A9D.toInt()
-        private const val C_VERSION = 0xFF8EA2C2.toInt()
-        private const val C_BORDER = 0xFFD7E3F3.toInt()
-        private const val C_ICON_BG = 0xFFF1F7FF.toInt()
-        private const val C_SURFACE = 0xFFFAFCFF.toInt()
-        private const val C_BUTTON_BG = 0xFFF4F8FF.toInt()
     }
 }
