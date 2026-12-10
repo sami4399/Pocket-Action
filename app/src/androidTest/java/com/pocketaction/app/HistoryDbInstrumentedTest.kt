@@ -72,6 +72,42 @@ class HistoryDbInstrumentedTest {
     }
 
     @Test
+    fun upgradingVersionOnePreservesCapturesAndCreatesIndex() {
+        // Replace the fresh v2 database from setUp() with a realistic v1 database.
+        database.close()
+        context.deleteDatabase("pocket_action.db")
+        val legacy = SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("pocket_action.db"), null)
+        legacy.execSQL(
+            """CREATE TABLE captures (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                body TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
+        legacy.execSQL(
+            "INSERT INTO captures(body, created_at) VALUES (?, ?)",
+            arrayOf<Any>("legacy capture", 123456789L)
+        )
+        legacy.version = 1
+        legacy.close()
+
+        // Opening the helper triggers the v1 -> v2 migration.
+        database = HistoryDb(context)
+
+        val captures = database.recent()
+        assertEquals(1, captures.size)
+        assertEquals("legacy capture", captures.single().text)
+        assertEquals(123456789L, captures.single().createdAt)
+
+        database.readableDatabase.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?",
+            arrayOf("index_captures_created_at")
+        ).use { cursor ->
+            assertTrue("created_at index should exist after migration", cursor.moveToFirst())
+        }
+    }
+
+    @Test
     fun blankCaptureIsNotPersisted() {
         assertEquals(-1L, database.save("  "))
         assertTrue(database.recent().isEmpty())
