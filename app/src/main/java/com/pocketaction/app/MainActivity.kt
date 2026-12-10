@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var actions: LinearLayout
     private lateinit var history: LinearLayout
     private lateinit var statusText: TextView
-    private lateinit var db: HistoryDb
+    private lateinit var historyRepository: HistoryRepository
     private var pendingScanMode: String = ScannerActivity.MODE_QR
 
     private val phoneRegex = Regex("""(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)""")
@@ -80,11 +80,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = HistoryDb(this)
+        historyRepository = HistoryRepository(this)
         input = EditText(this)
         buildUi()
         handleIncomingIntent(intent)
         refreshHistory()
+    }
+
+    override fun onDestroy() {
+        if (::historyRepository.isInitialized) historyRepository.close()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -350,7 +355,10 @@ class MainActivity : ComponentActivity() {
     private fun showAllHistory() = showHistoryFiltered("")
 
     private fun showHistoryFiltered(query: String) {
-        val matches = db.search(query)
+        historyRepository.search(query) { matches -> renderHistoryFiltered(query, matches) }
+    }
+
+    private fun renderHistoryFiltered(query: String, matches: List<SavedCapture>) {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), dp(8)) }
         if (matches.isEmpty()) {
             val emptyState = LinearLayout(this).apply {
@@ -415,14 +423,14 @@ class MainActivity : ComponentActivity() {
         showStyledDialog(AlertDialog.Builder(this).setTitle("Delete saved capture?")
             .setMessage("This removes the selected capture from this device.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ -> db.delete(id); refreshHistory(); showHistoryFiltered(query) })
+            .setPositiveButton("Delete") { _, _ -> historyRepository.delete(id) { refreshHistory(); showHistoryFiltered(query) } })
     }
 
     private fun confirmClearAll() {
         showStyledDialog(AlertDialog.Builder(this).setTitle("Clear all saved captures?")
             .setMessage("This permanently deletes all Pocket Action captures stored on this device.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Clear All") { _, _ -> db.clearAll(); refreshHistory(); toast("Saved captures deleted") })
+            .setPositiveButton("Clear All") { _, _ -> historyRepository.clearAll { refreshHistory(); toast("Saved captures deleted") } })
     }
 
     private fun showStyledDialog(builder: AlertDialog.Builder): AlertDialog {
@@ -704,10 +712,13 @@ class MainActivity : ComponentActivity() {
                     text.takeIf { it.isNotBlank() }?.let { "Image ${index + 1}\n$it" }
                 }.joinToString("\n\n")
                 if (combined.isNotBlank()) {
-                    db.save(combined)
-                    refreshHistory()
-                    toast("Batch results saved")
-                    dialog.dismiss()
+                    historyRepository.save(combined) { savedId ->
+                        if (savedId > 0) {
+                            refreshHistory()
+                            toast("Batch results saved")
+                            dialog.dismiss()
+                        } else toast("Could not save batch results.")
+                    }
                 } else {
                     toast("There is no extracted text to save.")
                 }
@@ -878,11 +889,16 @@ class MainActivity : ComponentActivity() {
 
     private fun saveCapture() {
         if (!::input.isInitialized || input.text.isBlank()) return toast("Nothing to save")
-        val savedId = db.save(input.text.toString().trim())
-        if (savedId == -1L) return toast("Could not save this capture. Your content has not been marked as saved.")
-        statusText.text = "Capture saved on this device"
-        toast("Saved on this device")
-        refreshHistory()
+        val value = input.text.toString().trim()
+        historyRepository.save(value) { savedId ->
+            if (savedId <= 0L) {
+                toast("Could not save this capture. Your content has not been marked as saved.")
+            } else {
+                statusText.text = "Capture saved on this device"
+                toast("Saved on this device")
+                refreshHistory()
+            }
+        }
     }
 
     private fun copyText() {
@@ -894,7 +910,12 @@ class MainActivity : ComponentActivity() {
     private fun refreshHistory() {
         if (!::history.isInitialized) return
         history.removeAllViews()
-        val captures = db.recent(limit = 5)
+        historyRepository.recent(limit = 5) { captures -> renderRecentHistory(captures) }
+    }
+
+    private fun renderRecentHistory(captures: List<SavedCapture>) {
+        if (!::history.isInitialized) return
+        history.removeAllViews()
         if (captures.isEmpty()) {
             val empty = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
