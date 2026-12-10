@@ -25,6 +25,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -102,8 +103,10 @@ class MainActivity : ComponentActivity() {
     private fun buildUi() {
         window.statusBarColor = C_WHITE
         window.navigationBarColor = C_WHITE
-        window.decorView.systemUiVisibility = if (isNightMode) 0 else
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isNightMode
+            isAppearanceLightNavigationBars = !isNightMode
+        }
 
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(C_WHITE) }
         val scroll = ScrollView(this).apply { id = ROOT_SCROLL_ID; isFillViewport = true; clipToPadding = false }
@@ -184,14 +187,30 @@ class MainActivity : ComponentActivity() {
         inputRow.addView(inputTile("▧", "Choose Images", "From gallery", C_BLUE) { pickImage() }, equalTileParams().apply { leftMargin = dp(7) })
         inputRow.addView(inputTile("▤", "Paste Text", "From clipboard", C_BLUE) { pasteText() }, equalTileParams().apply { leftMargin = dp(7) })
         inputSection.addView(inputRow)
-        content.addView(inputSection, matchWidth().apply { bottomMargin = dp(14) })
-
+        // Give medium and expanded windows a two-column action area while keeping
+        // the established single-column flow on phones.
         // Full-width Quick Actions container. White icon cards; each icon retains its own color.
         val quickSection = sectionContainer()
         addSectionHeading(quickSection, "Quick Actions", "Detected actions will appear here after you add content.")
         actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         quickSection.addView(actions)
-        content.addView(quickSection, matchWidth().apply { bottomMargin = dp(14) })
+
+        if (resources.configuration.screenWidthDp >= 600) {
+            val columns = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+            }
+            val leftColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val rightColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            leftColumn.addView(inputSection, matchWidth().apply { bottomMargin = dp(14) })
+            rightColumn.addView(quickSection, matchWidth().apply { bottomMargin = dp(14) })
+            columns.addView(leftColumn, LinearLayout.LayoutParams(0, -2, 1f))
+            columns.addView(rightColumn, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
+            content.addView(columns, matchWidth().apply { bottomMargin = dp(14) })
+        } else {
+            content.addView(inputSection, matchWidth().apply { bottomMargin = dp(14) })
+            content.addView(quickSection, matchWidth().apply { bottomMargin = dp(14) })
+        }
 
         // Workspace has a unique stacked-layers glyph inside a white icon holder.
         content.addView(sectionTitle("Workspace"), matchWidth().apply { bottomMargin = dp(7) })
