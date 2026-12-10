@@ -36,7 +36,7 @@ jobs:
 
       - name: Install Android SDK and emulator image
         run: |
-          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-34;google_apis;x86_64"
 
       - name: Run JVM unit tests
         run: gradle --no-daemon testDebugUnitTest
@@ -46,13 +46,13 @@ jobs:
 
       - name: Run Android instrumentation tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
           disable-animations: true
           script: gradle --no-daemon connectedDebugAndroidTest
 
